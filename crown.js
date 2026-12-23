@@ -162,13 +162,14 @@ function choosePane(active, moveFocus=false) {
   }
 }
 panes.forEach((pane,i) => {
-  pane.addEventListener('click',() => choosePane(pane));
+  pane.addEventListener('click',() => { choosePane(pane); followSection(sections.indexOf($('menus'))); });
   pane.addEventListener('keydown',e => {
     const end = panes.length-1;
     const target = {ArrowLeft: i ? i-1 : end, ArrowRight: i === end ? 0 : i+1, Home: 0, End: end}[e.key];
     if (Number.isInteger(target)) {
       e.preventDefault();
       choosePane(panes[target],true);
+      followSection(sections.indexOf($('menus')));
     }
   });
 });
@@ -178,11 +179,35 @@ const header = document.querySelector('header');
 const links = [...$('nav').querySelectorAll(':scope > a')];
 const sections = links.map(a => $(a.hash.slice(1)));
 let current = -1;
+let navigating = -1;
+let navigationEnd;
+function finishNavigation() {
+  if (navigating < 0) return;
+  clearTimeout(navigationEnd);
+  navigating = -1;
+  highlight();
+}
+function followSection(index) {
+  if (index < 0) return;
+  navigating = index;
+  clearTimeout(navigationEnd);
+  // Fallback for browsers without scrollend and links to the current position.
+  navigationEnd = setTimeout(finishNavigation, 1200);
+  highlight();
+}
+links.forEach((link,index) => link.addEventListener('click',e => {
+  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) followSection(index);
+}));
+document.addEventListener('scrollend',finishNavigation);
+window.addEventListener('wheel',finishNavigation,{passive:true});
+window.addEventListener('touchmove',finishNavigation,{passive:true});
 function highlight() {
   header.classList.toggle('solid',window.scrollY > 20);
   const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
+  const marker = header.offsetHeight + Math.min(180, (window.innerHeight - header.offsetHeight) * .25);
   let active = atBottom ? sections.length - 1 : sections.reduce((index, section, i) =>
-    section.getBoundingClientRect().top <= header.offsetHeight + 55 ? i : index, 0);
+    section.getBoundingClientRect().top <= marker ? i : index, 0);
+  if (navigating >= 0) active = navigating;
   if (current === active) return;
   links.forEach((a,i) => i === active ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
   current = active;
