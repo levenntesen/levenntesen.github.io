@@ -1,18 +1,141 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-const tag = (id, name) => $(id).setAttribute('aria-label', name);
+const tag = (id, name) => $(id).setAttribute('aria-label', translate(name));
 const homePage = document.body.classList.contains('studio');
 const choice = $('pick');
+const websiteText = {
+  "en": {
+    "Previous artwork": "Previous artwork",
+    "Next artwork": "Next artwork",
+    "Careers": "Careers",
+    "The chronicle": "The chronicle",
+    "Six realms": "Six realms",
+    "Family": "Family",
+    "Trade": "Trade",
+    "Coat of arms": "Coat of arms",
+    "Open menu": "Open menu",
+    "Close menu": "Close menu",
+    "Previous screenshot": "Previous screenshot",
+    "Next screenshot": "Next screenshot",
+    "Close gallery": "Close gallery",
+    "Enlarge": "Enlarge",
+    "The harbour": "The harbour",
+    "A secret meeting": "A secret meeting",
+    "On the march": "On the march",
+    "The harvest": "The harvest"
+  },
+  "de": {
+    "Previous artwork": "Vorheriges Motiv",
+    "Next artwork": "Nächstes Motiv",
+    "Careers": "Berufe",
+    "The chronicle": "Die Chronik",
+    "Six realms": "Sechs Reiche",
+    "Family": "Familie",
+    "Trade": "Handel",
+    "Coat of arms": "Wappen",
+    "Open menu": "Menü öffnen",
+    "Close menu": "Menü schließen",
+    "Previous screenshot": "Vorheriger Screenshot",
+    "Next screenshot": "Nächster Screenshot",
+    "Close gallery": "Galerie schließen",
+    "Enlarge": "Vergrößern",
+    "The harbour": "Der Hafen",
+    "A secret meeting": "Ein geheimes Treffen",
+    "On the march": "Auf dem Marsch",
+    "The harvest": "Die Ernte"
+  },
+  "fr": {
+    "Previous artwork": "Illustration précédente",
+    "Next artwork": "Illustration suivante",
+    "Careers": "Métiers",
+    "The chronicle": "La chronique",
+    "Six realms": "Six royaumes",
+    "Family": "Famille",
+    "Trade": "Commerce",
+    "Coat of arms": "Blason",
+    "Open menu": "Ouvrir le menu",
+    "Close menu": "Fermer le menu",
+    "Previous screenshot": "Capture précédente",
+    "Next screenshot": "Capture suivante",
+    "Close gallery": "Fermer la galerie",
+    "Enlarge": "Agrandir",
+    "The harbour": "Le port",
+    "A secret meeting": "Une rencontre secrète",
+    "On the march": "En marche",
+    "The harvest": "La récolte"
+  },
+  "es": {
+    "Previous artwork": "Ilustración anterior",
+    "Next artwork": "Ilustración siguiente",
+    "Careers": "Profesiones",
+    "The chronicle": "La crónica",
+    "Six realms": "Seis reinos",
+    "Family": "Familia",
+    "Trade": "Comercio",
+    "Coat of arms": "Escudo de armas",
+    "Open menu": "Abrir menú",
+    "Close menu": "Cerrar menú",
+    "Previous screenshot": "Captura anterior",
+    "Next screenshot": "Captura siguiente",
+    "Close gallery": "Cerrar galería",
+    "Enlarge": "Ampliar",
+    "The harbour": "El puerto",
+    "A secret meeting": "Un encuentro secreto",
+    "On the march": "En marcha",
+    "The harvest": "La cosecha"
+  }
+};
+const code = document.documentElement.lang;
+const captions = websiteText[code] || websiteText.en;
+const translate = key => captions[key] || key;
+const languageControl = $('languages');
+const languageToggle = languageControl.querySelector('summary');
+const languageLinks = [...languageControl.querySelectorAll('a[hreflang]')];
+const localeFiles = {en:'./', de:'de.html', fr:'fr.html', es:'es.html'};
+const gameFile = key => key === 'en' ? 'crown-and-fate.html' : 'crown-and-fate-' + key + '.html';
 const currentURL = new URL(location.href);
-if (currentURL.searchParams.has('lang')) {
+const requestedLanguage = currentURL.searchParams.get('lang');
+const targetLocale = Object.hasOwn(localeFiles, requestedLanguage) ? requestedLanguage : code;
+const oldSection = homePage && ['#play','#gallery','#support','#menus'].includes(location.hash);
+if (oldSection || targetLocale !== code) {
+  const destination = new URL(oldSection || !homePage ? gameFile(targetLocale) : localeFiles[targetLocale], location.href);
+  destination.search = currentURL.search;
+  destination.searchParams.delete('lang');
+  destination.hash = currentURL.hash;
+  location.replace(destination.href);
+} else if (requestedLanguage !== null) {
   currentURL.searchParams.delete('lang');
   history.replaceState(null,'',currentURL);
 }
-if (homePage && ['#play','#gallery','#support','#menus'].includes(location.hash)) {
-  const game = new URL('crown-and-fate.html',location.href);
-  game.hash = location.hash;
-  location.replace(game.href);
+function refreshLanguages() {
+  const activeLink = document.querySelector('#nav > a[aria-current]');
+  const fragment = activeLink?.hash || location.hash;
+  const activePane = document.querySelector('.tabs [aria-selected="true"]');
+  const pane = activePane?.id.slice(4);
+  for (const link of languageLinks) {
+    const url = new URL(homePage ? localeFiles[link.hreflang] : gameFile(link.hreflang),location.href);
+    if (fragment === '#menus' && pane && pane !== 'story') url.searchParams.set('tab',pane);
+    if (fragment && fragment !== '#home') url.hash = fragment;
+    link.href = url.href;
+  }
 }
+languageControl.addEventListener('toggle',() => {
+  if (!languageControl.open) return;
+  menu(false);
+  refreshLanguages();
+});
+function outsideLanguages(e) {
+  if (!languageControl.contains(e.target)) languageControl.open = false;
+}
+document.addEventListener('click',outsideLanguages);
+document.addEventListener('focusin',outsideLanguages);
+document.addEventListener('keydown',e => {
+  if (e.key === 'Escape' && languageControl.open) {
+    languageControl.open = false;
+    languageToggle.focus();
+  }
+});
+window.addEventListener('pageshow',() => { languageControl.open = false; });
 function expandGames(expand) {
   if (!choice) return;
   choice.setAttribute('aria-expanded',String(expand));
@@ -33,6 +156,10 @@ function choosePane(active, moveFocus=false) {
     $(tab.getAttribute('aria-controls')).hidden = !chosen;
   });
   if (moveFocus) active.focus();
+  if (currentURL.searchParams.has('tab')) {
+    currentURL.searchParams.delete('tab');
+    history.replaceState(null,'',currentURL);
+  }
 }
 panes.forEach((pane,i) => {
   pane.addEventListener('click',() => choosePane(pane));
@@ -45,6 +172,8 @@ panes.forEach((pane,i) => {
     }
   });
 });
+const selectedTab = panes.find(pane => pane.id === 'tab-' + currentURL.searchParams.get('tab'));
+if (selectedTab) choosePane(selectedTab);
 const header = document.querySelector('header');
 const links = [...$('nav').querySelectorAll(':scope > a')];
 const sections = links.map(a => $(a.hash.slice(1)));
@@ -57,12 +186,13 @@ function highlight() {
   if (current === active) return;
   links.forEach((a,i) => i === active ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
   current = active;
+  if (languageControl.open) refreshLanguages();
 }
 function menu(open) {
   if (!open) expandGames(false);
   header.classList.toggle('open',open);
   $('menu').setAttribute('aria-expanded',String(open));
-  $('menu').setAttribute('aria-label',open ? 'Close menu' : 'Open menu');
+  $('menu').setAttribute('aria-label',translate(open ? 'Close menu' : 'Open menu'));
 }
 $('menu').onclick = () => menu(!header.classList.contains('open'));
 document.addEventListener('click',e => {
@@ -107,7 +237,7 @@ let artIndex = 0;
 let requested = 0;
 const setArtLabel = () => {
   const [,en] = artworks[artIndex];
-  $('art-title').textContent = en;
+  $('art-title').textContent = translate(en);
   [...artSteps.children].forEach((b,i) => b.setAttribute('aria-pressed', String(i === artIndex)));
 };
 function changeArt(index) {
@@ -134,7 +264,7 @@ function changeArt(index) {
 }
 artworks.forEach(([,en],i) => {
   const button = document.createElement('button');
-  button.setAttribute('aria-label', en);
+  button.setAttribute('aria-label', translate(en));
   button.onclick = () => changeArt(i);
   artSteps.append(button);
 });
@@ -166,7 +296,7 @@ if (!homePage) {
     [4, 'Careers'],
     [6, 'Trade'],
     [7, 'Coat of arms']
-  ].map(([id,en]) => ({name:en, src:'screen-en-' + id + '.png'}));
+  ].map(([id,en]) => ({name:translate(en), src:'screen-en-' + id + '.png'}));
   let picture = 0;
   function show(index) {
     picture = (index + screens.length) % screens.length;
@@ -180,7 +310,7 @@ if (!homePage) {
     const a = document.createElement('a');
     a.className = 'shot';
     a.href = item.src;
-    a.setAttribute('aria-label','Enlarge ' + item.name);
+    a.setAttribute('aria-label',translate('Enlarge') + ' · ' + item.name);
     a.innerHTML = '<img loading="lazy" decoding="async" alt="" width="1080" height="1920"><span><svg aria-hidden="true"><use href="#expand"/></svg></span>';
     a.querySelector('img').src = item.src;
     a.querySelector('span').prepend(item.name);

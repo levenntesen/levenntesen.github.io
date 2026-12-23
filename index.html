@@ -7,6 +7,11 @@
   <meta name="description" content="Discover games from Esen Games. Explore Crown &amp; Fate, a medieval life simulator for Android, see screenshots and get player support.">
   <meta name="theme-color" content="#020727">
   <link rel="canonical" href="https://levenntesen.github.io/">
+  <link rel="alternate" hreflang="en" href="https://levenntesen.github.io/">
+  <link rel="alternate" hreflang="de" href="https://levenntesen.github.io/de.html">
+  <link rel="alternate" hreflang="fr" href="https://levenntesen.github.io/fr.html">
+  <link rel="alternate" hreflang="es" href="https://levenntesen.github.io/es.html">
+  <link rel="alternate" hreflang="x-default" href="https://levenntesen.github.io/">
 
 
 
@@ -14,6 +19,7 @@
   <meta property="og:title" content="Esen Games — Crown &amp; Fate">
   <meta property="og:description" content="Live a medieval life, raise a family and continue as your heir in Crown &amp; Fate on Android.">
   <meta property="og:url" content="https://levenntesen.github.io/">
+  <meta property="og:locale" content="en_GB">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://levenntesen.github.io/crown-fate.png">
   <meta property="og:image:width" content="1024">
@@ -29,8 +35,8 @@
   <link rel="preload" as="image" href="esen-games.jpg">
   <link rel="preload" href="cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="crown.css?v=4">
-  <script defer src="crown.js?v=4"></script>
+  <link rel="stylesheet" href="crown.css?v=5">
+  <script defer src="crown.js?v=5"></script>
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Organization","name":"Esen Games","url":"https://levenntesen.github.io/","logo":"https://levenntesen.github.io/esen-games.jpg","sameAs":["https://play.google.com/store/apps/dev?id=6834442611700338014"]}
   </script>
@@ -56,7 +62,15 @@
         <a href="#contact"><span>Contact</span></a>
       </nav>
       <div class="tools">
-        <span class="site-language" title="Website language"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20"/></svg>English</span>
+        <details id="languages">
+          <summary class="site-language" title="Website language" aria-label="Website language · English"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20"/></svg><span class="locale-long">English</span><span class="locale-short">EN</span><svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="locale-list">
+            <a lang="en" hreflang="en" href="./" aria-current="true">English</a>
+            <a lang="de" hreflang="de" href="de.html">Deutsch</a>
+            <a lang="fr" hreflang="fr" href="fr.html">Français</a>
+            <a lang="es" hreflang="es" href="es.html">Español</a>
+          </div>
+        </details>
 
         <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><i></i><i></i><i></i></button>
       </div>

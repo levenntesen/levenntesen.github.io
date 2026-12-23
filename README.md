@@ -1,6 +1,6 @@
 # Esen Games
 
-[Esen Games](https://levenntesen.github.io/)
+[English](https://levenntesen.github.io/) · [Deutsch](https://levenntesen.github.io/de.html) · [Français](https://levenntesen.github.io/fr.html) · [Español](https://levenntesen.github.io/es.html)
 
 ## Crown & Fate
 
@@ -10,6 +10,6 @@ A medieval life simulator for Android. Explore the five game menus, learn how to
 
 ## Maintenance
 
-GitHub Pages serves the studio homepage from `index.html` and the game page from `crown-and-fate.html`. Both pages use English text and English game screenshots. They share `crown.css`, `crown.js` and local artwork. Keep the ad seller declaration and Google verification file in the root directory.
+GitHub Pages serves the studio homepage from `index.html` and the game page from `crown-and-fate.html`. The studio and game pages are available in English, German, French and Spanish. Each language uses the same illustrations and English game screenshots. All pages share `crown.css`, `crown.js` and local artwork. Keep the ad seller declaration and Google verification file in the root directory.
 
 © 2026 Esen Games. [Cormorant Garamond license](Cormorant-Garamond-LICENSE.txt) · [Source Sans 3 license](Source-Sans-3-LICENSE.txt).
