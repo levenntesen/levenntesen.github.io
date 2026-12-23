@@ -3,7 +3,61 @@ const $ = (id) => document.getElementById(id);
 const tr = document.documentElement.lang === 'tr';
 const label = (english, turkish) => tr ? turkish : english;
 const tag = (id, en, tur) => $(id).setAttribute('aria-label', label(en, tur));
-if (tr) {
+const homePage = document.body.classList.contains('studio');
+const choice = $('pick');
+const langs = new URLSearchParams(location.search).get('lang');
+document.querySelectorAll('[data-page]').forEach(a => {
+  if (langs === 'tr' || langs === 'en') {
+    const url = new URL(a.href);
+    url.searchParams.set('lang',langs);
+    a.href = url.href;
+  }
+});
+if (homePage) {
+  if (['#play','#gallery','#support','#menus'].includes(location.hash)) {
+    const game = new URL('crown-and-fate.html', location.href);
+    game.hash = location.hash;
+    if (['tr','en'].includes(langs)) game.searchParams.set('lang',langs);
+    location.replace(game.href);
+  }
+  if (tr) {
+    document.title = 'Esen Games — Mobil Oyunlar | Crown & Fate';
+    document.querySelector('meta[name="description"]').content = 'Esen Games’in mobil oyunlarını keşfet. Crown & Fate’in oynanışını ve oyun ekranlarını incele, oyuncu desteğine ulaş.';
+  }
+}
+function expandGames(expand) {
+  if (!choice) return;
+  choice.setAttribute('aria-expanded',String(expand));
+  $('games-list').hidden = !expand;
+}
+if (choice) {
+  choice.onclick = () => expandGames($('games-list').hidden);
+  document.addEventListener('focusin',e => {
+    if (!e.target.closest('.chooser')) expandGames(false);
+  });
+}
+const panes = [...document.querySelectorAll('.tabs [role="tab"]')];
+function choosePane(active, moveFocus=false) {
+  panes.forEach(tab => {
+    const chosen = tab === active;
+    tab.setAttribute('aria-selected',String(chosen));
+    tab.tabIndex = chosen ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !chosen;
+  });
+  if (moveFocus) active.focus();
+}
+panes.forEach((pane,i) => {
+  pane.addEventListener('click',() => choosePane(pane));
+  pane.addEventListener('keydown',e => {
+    const end = panes.length-1;
+    const target = {ArrowLeft: i ? i-1 : end, ArrowRight: i === end ? 0 : i+1, Home: 0, End: end}[e.key];
+    if (Number.isInteger(target)) {
+      e.preventDefault();
+      choosePane(panes[target],true);
+    }
+  });
+});
+if (tr && !homePage) {
   document.title = 'Crown & Fate — Orta Çağ Yaşam Simülasyonu | Esen Games';
   document.querySelector('meta[name="description"]').content = 'Bir meslek seç, aileni kur ve varisinle yola devam et. Altı diyarda geçen Orta Çağ yaşam simülasyonu Crown & Fate’i Google Play’den indir.';
 }
@@ -15,7 +69,7 @@ document.querySelectorAll('.lang a').forEach(a => {
 });
 
 const header = document.querySelector('header');
-const links = [...$('nav').querySelectorAll('a')];
+const links = [...$('nav').querySelectorAll(':scope > a')];
 const sections = links.map(a => $(a.hash.slice(1)));
 let current = -1;
 function highlight() {
@@ -28,15 +82,22 @@ function highlight() {
   current = active;
 }
 function menu(open) {
+  if (!open) expandGames(false);
   header.classList.toggle('open',open);
   $('menu').setAttribute('aria-expanded',String(open));
   $('menu').setAttribute('aria-label',open ? label('Close menu','Menüyü kapat') : label('Open menu','Menüyü aç'));
 }
 $('menu').onclick = () => menu(!header.classList.contains('open'));
 document.addEventListener('click',e => {
-  if (!e.target.closest('#menu') && header.classList.contains('open')) menu(false);
+  if (!e.target.closest('.chooser')) expandGames(false);
+  if (!e.target.closest('#menu,#pick') && header.classList.contains('open')) menu(false);
 });
 document.addEventListener('keydown',e => {
+  if (e.key === 'Escape' && choice && !$('games-list').hidden) {
+    expandGames(false);
+    choice.focus();
+    return;
+  }
   if (e.key === 'Escape' && header.classList.contains('open')) {
     menu(false);
     $('menu').focus();
@@ -96,6 +157,7 @@ tag('art-prev','Previous artwork','Önceki çizim');
 $('art-next').onclick = () => changeArt(requested + 1);
 $('art-prev').onclick = () => changeArt(requested - 1);
 
+if (!homePage) {
 const shots = $('shots');
 const zoom = $('zoom');
 const screens = [
@@ -165,4 +227,5 @@ function swipe(element,action) {
   },{passive:true});
 }
 swipe($('large'),dir => show(picture + dir));
+}
 swipe(document.querySelector('.hero'),dir => changeArt(requested + dir));
