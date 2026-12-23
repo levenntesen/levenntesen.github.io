@@ -2,7 +2,7 @@
 @font-face{font-family:Cormorant;src:url(cormorant-garamond-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:SourceSans;src:url(source-sans-3-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:SourceSans;src:url(source-sans-3-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--ink:#050b2c;--deep:#020624;--paper:#fff5de;--muted:#c2c9e2;--gold:#f6bd37;--edge:#eaae2a4d;--serif:Cormorant,Georgia,'Times New Roman',serif;--nav:84px;--gap:clamp(20px,3vw,44px);color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+:root{--ink:#050b2c;--deep:#020624;--paper:#fff5de;--muted:#c2c9e2;--gold:#f6bd37;--edge:#eaae2a4d;--serif:Cormorant,Georgia,'Times New Roman',serif;--nav:84px;--gap:clamp(20px,3vw,44px);color-scheme:dark;scroll-behavior:auto;scroll-padding-top:var(--nav)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ul{margin:0}
 body{font-synthesis:none;color:var(--paper);background:var(--ink);font:17px/1.6 SourceSans,'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -332,7 +332,15 @@ header,.open nav{background-color:#020727}
   .tabs button{font-size:12px}
 }
 
-@media(min-width:721px){.tools{display:none}nav > a,#pick{font-size:16px;font-weight:550}.game nav > a{font-size:16px}.bar{gap:20px}}
+@media(min-width:721px){nav > a,#pick{font-size:16px;font-weight:550}.game nav > a{font-size:16px}.bar{gap:20px}}
 @media(min-width:721px) and (max-width:900px){.game nav > a,nav > a,#pick{font-size:15px}.game nav{gap:20px}}
 @media(max-width:720px){.tabs button{font-weight:570}.tabs{margin-inline:-4.5vw}.intro p{color:#f1f3fc}.shortcuts{font-size:15px}.game .tabs button{letter-spacing:-.01em}}
 @media(max-width:355px){.shortcuts{font-size:14px}.tabs button{font-size:12px}.intro .eyebrow{font-size:10px}}
+
+.tools{gap:17px}
+.site-language{display:inline-flex;align-items:center;gap:9px;font-size:16px;font-weight:550;line-height:1;color:#fff3d7;white-space:nowrap}
+.site-language svg{width:19px;height:19px;color:var(--gold)}
+@media(max-width:900px){.site-language{font-size:15px;gap:6px}.game nav{gap:16px}.game nav > a{font-size:14px}.facts span{letter-spacing:.085em}.facts li:last-child span{max-width:12ch;line-height:1.12}}
+@media(max-width:720px){.site-language{font-size:15px}.site-language svg{width:17px;height:17px}.bar{gap:10px}.game nav > a{font-size:16px}.facts li{justify-content:flex-start}.facts li:last-child span{max-width:12ch;margin-inline:auto;line-height:1.35}}
+@media(max-width:365px){.site-language{font-size:14px}.tools{gap:7px}.game .brand,.studio .brand{--unit:.62px}}
+@media(prefers-reduced-motion:no-preference){:root.ready{scroll-behavior:smooth}}

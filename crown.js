@@ -82,8 +82,13 @@ document.addEventListener('keydown',e => {
 });
 window.addEventListener('load', () => {
   const target = sections.find(s => '#' + s.id === location.hash);
-  if (target && !document.activeElement.closest('a,button,summary')) target.scrollIntoView({behavior:'instant', block:'start'});
-  highlight();
+  document.fonts.ready.then(() => {
+    if (target && !document.activeElement.closest('a,button,summary') && location.hash === '#' + target.id) {
+      target.scrollIntoView({behavior:'instant', block:'start'});
+    }
+    document.documentElement.classList.add('ready');
+    highlight();
+  });
 });
 window.addEventListener('resize',() => { menu(false); highlight(); });
 window.addEventListener('scroll',highlight,{passive:true});
